@@ -9,4 +9,4 @@ stqdm
 streamlit
 streamlit-analytics2
 streamlit_scroll_navigation>=1.2.2
-sunpy>=4.1.5
+sunpy[all]
