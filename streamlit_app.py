@@ -315,7 +315,8 @@ with st.sidebar.container():
 
     with st.sidebar.expander("Solar wind speed (km/s) per S/C", expanded=True):
         vsw_dict = {}
-        st.button("Try to obtain measurements* :mag:", on_click=obtain_vsw, args=[body_list, date, def_vsw_list], type='primary')
+        aligned_vsw_list = [def_vsw_dict.get(body, 400) for body in body_list]  # align default speeds with selected bodies
+        st.button("Try to obtain measurements* :mag:", on_click=obtain_vsw, args=[body_list, date, aligned_vsw_list], type='primary')
         st.caption(r'\* Some data is preliminary browse data!')
         for i, body in enumerate(body_list):
             obtained_vsw_status = ''
