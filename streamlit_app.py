@@ -544,19 +544,22 @@ with st.sidebar.container():
         st.button("Try to obtain measurements* :mag:", on_click=obtain_vsw, args=[body_list, date, def_vsw_list], type='primary')
         st.caption(r'\* Some data is preliminary browse data!')
         for i, body in enumerate(body_list):
+            obtained_vsw_status = ''
             if "obtained_vsw" in st.session_state:
-                if st.session_state["obtained_vsw"][body]==-1:
+                vsw_status = st.session_state["obtained_vsw"].get(body)  # None if not yet queried
+                if vsw_status == -1:
                     obtained_vsw_status = '  ❌'
-                if st.session_state["obtained_vsw"][body]==1:
+                elif vsw_status == 1:
                     obtained_vsw_status = '  ✅'
-            else:
-                obtained_vsw_status = ''
+                else:
+                    obtained_vsw_status = '  🟡'  # added after last query, status unknown
             vsw_dict[body] = int(st.number_input(body+obtained_vsw_status, min_value=0,
                                  value=def_vsw_dict.get(body, 400),
                                  step=50))  # , on_change=clear_url))
         if "obtained_vsw" in st.session_state:
             legend = '''✅ - measurement found
-❌ - no measurement found'''
+❌ - no measurement found
+🟡 - not yet queried'''
             st.code(legend, language=None)
         st.button("Reset all speeds to 400 km/s", on_click=reset_vsw, args=[body_list], type='primary')
         vsw_list = [vsw_dict[body] for body in body_list]
