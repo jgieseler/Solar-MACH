@@ -157,7 +157,6 @@ def get_gong_map_cached(time, filepath=None):
     return get_gong_map(time, filepath=filepath, verbose=True)
 
 
-@st.fragment
 def show_classic_plots():
     """
     Generates and displays classic 2D and 3D plots using the provided
