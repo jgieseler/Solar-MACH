@@ -713,8 +713,9 @@ with st.container():
     if run_pfss:
         with st.spinner('Running PFSS analysis, please wait...', show_time=True):
             try:
-                # gong_map = get_gong_map(time=date, filepath=None)
-                gong_map = get_gong_map_cached(time=date, filepath=None)
+                # set gong_map_path in .streamlit/secrets.toml to use a local GONG map archive instead of downloading from the internet; if not set, use None
+                filepath = st.secrets.get("gong_map_path", None)
+                gong_map = get_gong_map_cached(time=date, filepath=filepath)
                 st.toast('GONG map obtained.')
                 st.write(f'GONG magnetogram date: {gong_map.date.iso}')
 
