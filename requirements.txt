@@ -8,5 +8,5 @@ git+https://github.com/jgieseler/solarmach/
 stqdm~=0.2.0       # pre-1.0: pin to minor, allow only patches
 streamlit~=1.67
 streamlit-analytics2~=0.12.0  # pre-1.0: pin to minor, allow only patches
-streamlit-scroll-navigation~=1.2
+# streamlit-scroll-navigation~=1.2
 sunpy[all]~=8.0

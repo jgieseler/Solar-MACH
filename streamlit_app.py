@@ -12,7 +12,7 @@ import streamlit as st
 # from astropy.coordinates import SkyCoord
 # from sunpy.coordinates import frames
 from solarmach import SolarMACH, print_body_list, get_sw_speed, calculate_pfss_solution, get_gong_map
-from streamlit_scroll_navigation import scroll_navbar
+# from streamlit_scroll_navigation import scroll_navbar
 
 
 def delete_from_state(vars):
@@ -76,25 +76,27 @@ st.markdown(
 
 # st.error("**2025-01-10: Due to a wildfire near JPL, Solar-MACH outages may occur.**", icon="⚠️")
 
-scroll_navbar(['classic', '3d', 'PFSS'],
-              key="navbar",
-              anchor_labels=["Classic view", "3d view", "PFSS extension"],
-              orientation="horizontal",
-              override_styles={"navbarButtonBase": {"backgroundColor": "#ff4b4b",  # Set a custom button background color
-                                                    "color": "#ffffff",  # Set custom text color
-                                                    "border-radius": "5px",
-                                                    "padding-top": "8px",
-                                                    },
-                               "navbarButtonHover": {"backgroundColor": "#ae3434",  # Set a custom hover color for the buttons
-                                                     },
-                               "navbarButtonActive": {"backgroundColor": "#ff4b4b",  # 922c2b. Set a custom color for the active buttons
-                                                      },
-                               "navigationBarBase": {"backgroundColor": "#f8f9fa",  # Change the navigation bar background color
-                                                     "height": "60px",
-                                                     },
-                               },
-              auto_update_anchor=True,
-              )
+# scroll_navbar(['classic', '3d', 'PFSS'],
+#               key="navbar",
+#               anchor_labels=["Classic view", "3d view", "PFSS extension"],
+#               orientation="horizontal",
+#               override_styles={"navbarButtonBase": {"backgroundColor": "#ff4b4b",  # Set a custom button background color
+#                                                     "color": "#ffffff",  # Set custom text color
+#                                                     "border-radius": "5px",
+#                                                     "padding-top": "8px",
+#                                                     },
+#                                "navbarButtonHover": {"backgroundColor": "#ae3434",  # Set a custom hover color for the buttons
+#                                                      },
+#                                "navbarButtonActive": {"backgroundColor": "#ff4b4b",  # 922c2b. Set a custom color for the active buttons
+#                                                       },
+#                                "navigationBarBase": {"backgroundColor": "#f8f9fa",  # Change the navigation bar background color
+#                                                      "height": "60px",
+#                                                      },
+#                                },
+#               auto_update_anchor=True,
+#               )f
+
+st.info("[Scroll down to use the **PFSS extension** for magnetic field line tracing!](#PFSS)  ⤵️", icon="💡")
 
 # st.info("""
 #        📢 **Update November 2022** 📢
@@ -204,20 +206,23 @@ def show_classic_plots():
         on_click='ignore',
         mime="application/pdf")
 
-    # load 3d plot
-    st.subheader("**3d view**", anchor='3d')
-    c.plot_3d(plot_spirals=st.session_state.def_plot_spirals,
-              plot_sun_body_line=st.session_state.def_plot_sun_body_line,
-              markers=markers,
-              reference_vsw=st.session_state.def_reference_vsw,
-              plot_equatorial_plane=st.session_state.def_plot_equatorial_plane,
-              plot_3d_grid=st.session_state.def_plot_3d_grid,
-              plot_vertical_line=st.session_state.def_plot_vertical_line,
-              )
-    st.caption('Sun not to scale. Hover over plot and click on 📷 in the top right to save the plot.')
-    st.caption('Note that at the moment saving the figure will always provide the default view of it (see [#35](https://github.com/jgieseler/Solar-MACH/issues/35) for details). If you want to save a custom view, you need to make a screenshot.')
-    #
-    return
+
+@st.fragment
+def show_3d_plot():
+    with st.container(border=True):
+        show = st.toggle("**Interactive 3d view 🌐**", value=False, key="show_3d")
+
+        if show:
+            c.plot_3d(plot_spirals=st.session_state.def_plot_spirals,
+                    plot_sun_body_line=st.session_state.def_plot_sun_body_line,
+                    markers=markers,
+                    reference_vsw=st.session_state.def_reference_vsw,
+                    plot_equatorial_plane=st.session_state.def_plot_equatorial_plane,
+                    plot_3d_grid=st.session_state.def_plot_3d_grid,
+                    plot_vertical_line=st.session_state.def_plot_vertical_line,
+                    )
+            st.caption('Sun not to scale. Hover over plot and click on 📷 in the top right to save the plot.')
+            st.caption('Note that at the moment saving the figure will always provide the default view of it (see [#35](https://github.com/jgieseler/Solar-MACH/issues/35) for details). If you want to save a custom view, you need to make a screenshot.')
 
 
 @st.fragment
@@ -266,27 +271,31 @@ def show_pfss_plots():
         on_click='ignore',
         mime="application/pdf")
 
-    st.write("The following two plots show the same content, just at different default zoom levels:")
+    st.write("The following two plots show the same content, just at different default zoom levels (you can still zoom in and out interactively):")
 
     # load 3d plot
-    c.plot_pfss_3d(color_code="object", rss=rss,
-                   plot_spirals=st.session_state.def_plot_spirals,
-                   plot_sun_body_line=st.session_state.def_plot_sun_body_line,
-                   markers=markers,
-                   reference_vsw=st.session_state.def_reference_vsw,
-                   plot_equatorial_plane=st.session_state.def_plot_equatorial_plane,
-                   plot_3d_grid=st.session_state.def_plot_3d_grid,
-                   plot_vertical_line=st.session_state.def_plot_vertical_line,
-                   zoom_out=False)
-    c.plot_pfss_3d(color_code="object", rss=rss,
-                   plot_spirals=st.session_state.def_plot_spirals,
-                   plot_sun_body_line=st.session_state.def_plot_sun_body_line,
-                   markers=markers,
-                   reference_vsw=st.session_state.def_reference_vsw,
-                   plot_equatorial_plane=st.session_state.def_plot_equatorial_plane,
-                   plot_3d_grid=st.session_state.def_plot_3d_grid,
-                   plot_vertical_line=st.session_state.def_plot_vertical_line,
-                   zoom_out=True)
+    tab1, tab2 = st.tabs(["Near-Sun view", "Heliospheric view"])
+
+    with tab1:
+        c.plot_pfss_3d(color_code="object", rss=rss,
+                       plot_spirals=st.session_state.def_plot_spirals,
+                       plot_sun_body_line=st.session_state.def_plot_sun_body_line,
+                       markers=markers,
+                       reference_vsw=st.session_state.def_reference_vsw,
+                       plot_equatorial_plane=st.session_state.def_plot_equatorial_plane,
+                       plot_3d_grid=st.session_state.def_plot_3d_grid,
+                       plot_vertical_line=st.session_state.def_plot_vertical_line,
+                       zoom_out=False)
+    with tab2:
+        c.plot_pfss_3d(color_code="object", rss=rss,
+                       plot_spirals=st.session_state.def_plot_spirals,
+                       plot_sun_body_line=st.session_state.def_plot_sun_body_line,
+                       markers=markers,
+                       reference_vsw=st.session_state.def_reference_vsw,
+                       plot_equatorial_plane=st.session_state.def_plot_equatorial_plane,
+                       plot_3d_grid=st.session_state.def_plot_3d_grid,
+                       plot_vertical_line=st.session_state.def_plot_vertical_line,
+                       zoom_out=True)
     st.caption('Hover over plot and click on 📷 in the top right to save the plot.')
     st.caption('Note that at the moment saving the figure will always provide the default view of it (see [#35](https://github.com/jgieseler/Solar-MACH/issues/35) for details). If you want to save a custom view, you need to make a screenshot.')
     #
@@ -325,8 +334,6 @@ def show_pfss_plots():
         df_pfss['Reference flux tube lon range'] = df_pfss2['Reference flux tube lon range'].apply(lambda x: (float(round(x[0], decimals)), float(round(x[1], decimals)))).astype(str)
 
     st.table(df_pfss.T)
-
-    return
 
 
 # obtain query paramamters from URL; convert query dictionary to old format
@@ -626,6 +633,7 @@ if len(body_list) == len(vsw_list):
 
     # call the classic Solar-MACH plots and download button here with a fragment function so that the app won't re-run while interacting
     show_classic_plots()
+    show_3d_plot()
 
     st.success('''
            📄 **Citation:** Please cite the following paper if you use Solar-MACH in your publication.
@@ -728,7 +736,7 @@ with st.container():
 
 st.markdown("""---""")
 
-st.markdown('###### Save or share this setup by bookmarking or distributing the following URL:')
+st.markdown('###### 🔗 Save or share this setup by bookmarking or distributing the following URL:')
 
 st.info(url)
 
