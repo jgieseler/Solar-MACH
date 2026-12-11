@@ -373,11 +373,17 @@ for i in query_params:
 # set starting parameters from URL if available, otherwise use defaults
 if "date" in query_params:
     st.session_state.date_input = datetime.datetime.strptime(query_params["date"][0], "%Y%m%d")
-st.sidebar.date_input("Select date", value=datetime.date.today()-datetime.timedelta(days=2), min_value=datetime.date(1970, 1, 1), key="date_input")
-
 if "time" in query_params:
     st.session_state.time_input = datetime.datetime.strptime(query_params["time"][0], "%H%M").time()
-st.sidebar.time_input('Select time', value=datetime.time(0, 0), key="time_input")
+
+st.sidebar.datetime_input("Select date and time",
+                          value=datetime.datetime.combine(st.session_state.get("date_input", datetime.date.today() - datetime.timedelta(days=2)),
+                                                          st.session_state.get("time_input", datetime.time(0, 0))),
+                          min_value=datetime.datetime(1970, 1, 1),
+                          key="datetime_input")
+
+st.session_state.date_input = st.session_state.datetime_input.date()
+st.session_state.time_input = st.session_state.datetime_input.time()
 
 date = datetime.datetime.combine(st.session_state.date_input, st.session_state.time_input).strftime("%Y-%m-%d %H:%M:%S")
 
