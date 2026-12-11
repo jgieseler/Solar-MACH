@@ -74,7 +74,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# st.error("**2025-01-10: Due to a wildfire near JPL, Solar-MACH outages may occur.**", icon="⚠️")
+st.error("**2026-12-10: JPL Horizon has some issue that causes PSP ephemerides to be set to zero for times after 2026-11-22.**", icon="⚠️")
 
 # scroll_navbar(['classic', '3d', 'PFSS'],
 #               key="navbar",
